@@ -1,0 +1,32 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: flash-sale-system
+  
+  datasource:
+    url: jdbc:h2:mem:flashsale;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  
+  data:
+    redis:
+      host: localhost
+      port: 6380
+      timeout: 1000
+
+app:
+  embedded-redis:
+    enabled: true
+
+# Logging
+logging:
+  level:
+    com.example.flashsale: DEBUG

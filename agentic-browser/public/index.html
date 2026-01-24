@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Browser - AI-Powered Web Automation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-panel {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .status-panel h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .log-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .log-entry {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 4px;
+        }
+
+        .log-entry.info {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+
+        .log-entry.success {
+            background: #e8f5e8;
+            border-left: 4px solid #4caf50;
+        }
+
+        .log-entry.error {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .log-entry.warning {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e5e9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Agentic Browser</h1>
+            <p>AI-Powered Web Automation & Task Execution</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>🎯 Task Configuration</h2>
+                <form id="taskForm">
+                    <div class="form-group">
+                        <label for="taskDescription">Task Description</label>
+                        <textarea 
+                            id="taskDescription" 
+                            placeholder="Describe what you want the AI to do on the web (e.g., 'Search for the latest iPhone price on Amazon and compare with Best Buy')"
+                            required
+                        ></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="startUrl">Starting URL (Optional)</label>
+                        <input 
+                            type="url" 
+                            id="startUrl" 
+                            placeholder="https://example.com"
+                        />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="maxSteps">Max Steps</label>
+                        <select id="maxSteps">
+                            <option value="5">5 steps</option>
+                            <option value="10" selected>10 steps</option>
+                            <option value="15">15 steps</option>
+                            <option value="20">20 steps</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn" id="startBtn">
+                        <span id="btnText">🚀 Start Task</span>
+                        <span id="btnLoading" class="hidden">
+                            <span class="loading"></span>Processing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>⚙️ Browser Settings</h2>
+                <div class="form-group">
+                    <label for="headless">Browser Mode</label>
+                    <select id="headless">
+                        <option value="false">Visible (Headful)</option>
+                        <option value="true">Hidden (Headless)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="timeout">Page Timeout (seconds)</label>
+                    <input type="number" id="timeout" value="30" min="10" max="120" />
+                </div>
+                
+                <div class="form-group">
+                    <label for="viewport">Viewport Size</label>
+                    <select id="viewport">
+                        <option value="1920x1080">Desktop (1920x1080)</option>
+                        <option value="1366x768">Laptop (1366x768)</option>
+                        <option value="768x1024">Tablet (768x1024)</option>
+                        <option value="375x667">Mobile (375x667)</option>
+                    </select>
+                </div>
+                
+                <button type="button" class="btn" id="stopBtn" disabled>
+                    🛑 Stop Task
+                </button>
+            </div>
+
+            <div class="status-panel">
+                <h2>📊 Execution Status</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="currentStatus">Ready to start...</div>
+                
+                <h3 style="margin-top: 25px; margin-bottom: 15px; color: #667eea;">📝 Execution Log</h3>
+                <div class="log-container" id="logContainer">
+                    <div class="log-entry info">
+                        <span class="timestamp">[System]</span> Agentic Browser initialized and ready
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <h3>🧠 AI-Powered</h3>
+                <p>Uses advanced AI to understand and execute complex web tasks automatically</p>
+            </div>
+            <div class="feature-card">
+                <h3>🔍 Smart Analysis</h3>
+                <p>Analyzes web pages intelligently to find the best way to complete tasks</p>
+            </div>
+            <div class="feature-card">
+                <h3>🎯 Goal-Oriented</h3>
+                <p>Breaks down complex tasks into manageable steps and executes them systematically</p>
+            </div>
+            <div class="feature-card">
+                <h3>📊 Real-time Monitoring</h3>
+                <p>Track progress and see detailed logs of every action taken by the AI</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class AgenticBrowserUI {
+            constructor() {
+                this.isRunning = false;
+                this.currentTaskId = null;
+                this.eventSource = null;
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                const taskForm = document.getElementById('taskForm');
+                const stopBtn = document.getElementById('stopBtn');
+
+                taskForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.startTask();
+                });
+
+                stopBtn.addEventListener('click', () => {
+                    this.stopTask();
+                });
+            }
+
+            async startTask() {
+                if (this.isRunning) return;
+
+                const taskDescription = document.getElementById('taskDescription').value;
+                const startUrl = document.getElementById('startUrl').value;
+                const maxSteps = parseInt(document.getElementById('maxSteps').value);
+                const headless = document.getElementById('headless').value === 'true';
+                const timeout = parseInt(document.getElementById('timeout').value) * 1000;
+                const viewport = document.getElementById('viewport').value;
+
+                if (!taskDescription.trim()) {
+                    this.addLogEntry('error', 'Please provide a task description');
+                    return;
+                }
+
+                this.setRunningState(true);
+                this.updateProgress(0);
+                this.addLogEntry('info', 'Starting new task...');
+
+                try {
+                    const response = await fetch('/api/execute-task', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            task: taskDescription,
+                            startUrl: startUrl || undefined,
+                            options: {
+                                headless,
+                                timeout,
+                                viewport: {
+                                    width: parseInt(viewport.split('x')[0]),
+                                    height: parseInt(viewport.split('x')[1])
+                                },
+                                maxSteps
+                            }
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    this.currentTaskId = result.taskId;
+                    this.addLogEntry('success', `Task started with ID: ${result.taskId}`);
+                    this.startProgressMonitoring();
+
+                } catch (error) {
+                    this.addLogEntry('error', `Failed to start task: ${error.message}`);
+                    this.setRunningState(false);
+                }
+            }
+
+            async stopTask() {
+                if (!this.isRunning || !this.currentTaskId) return;
+
+                try {
+                    await fetch(`/api/stop-task/${this.currentTaskId}`, {
+                        method: 'POST'
+                    });
+                    this.addLogEntry('warning', 'Task stop requested');
+                } catch (error) {
+                    this.addLogEntry('error', `Failed to stop task: ${error.message}`);
+                }
+            }
+
+            startProgressMonitoring() {
+                if (this.eventSource) {
+                    this.eventSource.close();
+                }
+
+                this.eventSource = new EventSource(`/api/task-progress/${this.currentTaskId}`);
+
+                this.eventSource.onmessage = (event) => {
+                    const data = JSON.parse(event.data);
+                    this.handleProgressUpdate(data);
+                };
+
+                this.eventSource.onerror = (error) => {
+                    console.error('EventSource failed:', error);
+                    this.addLogEntry('error', 'Connection to server lost');
+                    this.setRunningState(false);
+                };
+            }
+
+            handleProgressUpdate(data) {
+                const { type, message, progress, step, totalSteps, status } = data;
+
+                switch (type) {
+                    case 'progress':
+                        this.updateProgress((step / totalSteps) * 100);
+                        this.updateStatus(`Step ${step}/${totalSteps}: ${message}`);
+                        this.addLogEntry('info', `[Step ${step}] ${message}`);
+                        break;
+                    
+                    case 'action':
+                        this.addLogEntry('info', `🎬 Action: ${message}`);
+                        break;
+                    
+                    case 'analysis':
+                        this.addLogEntry('info', `🔍 Analysis: ${message}`);
+                        break;
+                    
+                    case 'success':
+                        this.updateProgress(100);
+                        this.updateStatus('Task completed successfully!');
+                        this.addLogEntry('success', `✅ ${message}`);
+                        this.setRunningState(false);
+                        break;
+                    
+                    case 'error':
+                        this.updateStatus('Task failed');
+                        this.addLogEntry('error', `❌ ${message}`);
+                        this.setRunningState(false);
+                        break;
+                    
+                    case 'warning':
+                        this.addLogEntry('warning', `⚠️ ${message}`);
+                        break;
+                }
+            }
+
+            setRunningState(running) {
+                this.isRunning = running;
+                const startBtn = document.getElementById('startBtn');
+                const stopBtn = document.getElementById('stopBtn');
+                const btnText = document.getElementById('btnText');
+                const btnLoading = document.getElementById('btnLoading');
+
+                if (running) {
+                    startBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    btnText.classList.add('hidden');
+                    btnLoading.classList.remove('hidden');
+                } else {
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    btnText.classList.remove('hidden');
+                    btnLoading.classList.add('hidden');
+                    
+                    if (this.eventSource) {
+                        this.eventSource.close();
+                        this.eventSource = null;
+                    }
+                }
+            }
+
+            updateProgress(percentage) {
+                const progressFill = document.getElementById('progressFill');
+                progressFill.style.width = `${percentage}%`;
+            }
+
+            updateStatus(status) {
+                const statusElement = document.getElementById('currentStatus');
+                statusElement.textContent = status;
+            }
+
+            addLogEntry(type, message) {
+                const logContainer = document.getElementById('logContainer');
+                const timestamp = new Date().toLocaleTimeString();
+                
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry ${type}`;
+                logEntry.innerHTML = `
+                    <span class="timestamp">[${timestamp}]</span> ${message}
+                `;
+                
+                logContainer.appendChild(logEntry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+        }
+
+        // Initialize the UI when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new AgenticBrowserUI();
+        });
+    </script>
+</body>
+</html>

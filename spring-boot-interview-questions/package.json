@@ -1,0 +1,23 @@
+{
+  "name": "spring-boot-interview-questions-converter",
+  "version": "1.0.0",
+  "description": "Professional JavaScript converter for Spring Boot Interview Questions to Word format",
+  "main": "js-converter.js",
+  "scripts": {
+    "convert": "node js-converter.js",
+    "install-deps": "npm install"
+  },
+  "dependencies": {
+    "docx": "^8.5.0",
+    "marked": "^12.0.0",
+    "fs-extra": "^11.2.0"
+  },
+  "keywords": [
+    "spring-boot",
+    "interview-questions",
+    "word-converter",
+    "technical-writing"
+  ],
+  "author": "Technical Interview Preparation Series",
+  "license": "MIT"
+}

@@ -1,0 +1,387 @@
+{
+  "info": {
+    "name": "Spring Boot Utility API",
+    "description": "Postman collection for spring-boot-utility project demonstrating different approaches for sending 200+ items.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Overview",
+      "item": [
+        {
+          "name": "Overview of all approaches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api"
+              ]
+            },
+            "description": "Returns a JSON overview comparing Simple List, Pagination, Streaming, and Reactive approaches."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "1. Simple List",
+      "item": [
+        {
+          "name": "Get products (simple list)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/simple/products?count=200",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "simple",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "200",
+                  "description": "Number of products to generate (default 200)."
+                }
+              ]
+            },
+            "description": "Returns all products at once as a JSON array. Best for small to medium datasets (< 1000 items)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Pagination",
+      "item": [
+        {
+          "name": "Get products (paginated)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/paginated/products?page=0&size=20&total=200",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "paginated",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0",
+                  "description": "Page number (0-indexed, default 0)."
+                },
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Page size (default 20)."
+                },
+                {
+                  "key": "total",
+                  "value": "200",
+                  "description": "Total products available (simulated, default 200)."
+                }
+              ]
+            },
+            "description": "Returns a single page of products with pagination metadata. Recommended for large datasets."
+          },
+          "response": []
+        },
+        {
+          "name": "Get pagination info",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/paginated/products/info?size=20&total=200",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "paginated",
+                "products",
+                "info"
+              ],
+              "query": [
+                {
+                  "key": "size",
+                  "value": "20",
+                  "description": "Page size (default 20)."
+                },
+                {
+                  "key": "total",
+                  "value": "200",
+                  "description": "Total products available (simulated, default 200)."
+                }
+              ]
+            },
+            "description": "Returns pagination metadata and a list of page URLs for batch processing."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Streaming",
+      "item": [
+        {
+          "name": "Stream products (JSON array)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/streaming/products?count=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "streaming",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "500",
+                  "description": "Number of products to stream (default 500)."
+                }
+              ]
+            },
+            "description": "Streams products as a JSON array using chunked transfer encoding. Data is sent progressively."
+          },
+          "response": []
+        },
+        {
+          "name": "Stream products (NDJSON)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/streaming/products/ndjson?count=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "streaming",
+                "products",
+                "ndjson"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "500",
+                  "description": "Number of products to stream (default 500)."
+                }
+              ]
+            },
+            "description": "Streams products as newline-delimited JSON (NDJSON). Each line is a complete JSON object."
+          },
+          "response": []
+        },
+        {
+          "name": "Stream products (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/csv"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/streaming/products/csv?count=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "streaming",
+                "products",
+                "csv"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "500",
+                  "description": "Number of products to stream (default 500)."
+                }
+              ]
+            },
+            "description": "Streams products as a CSV file suitable for spreadsheet imports. Triggers a file download in most clients."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Reactive Flux",
+      "item": [
+        {
+          "name": "Stream products (Reactive Flux)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/x-ndjson"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reactive/products?count=500",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reactive",
+                "products"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "500",
+                  "description": "Number of products to stream (default 500)."
+                }
+              ]
+            },
+            "description": "Streams products using reactive Flux with NDJSON media type. Supports backpressure."
+          },
+          "response": []
+        },
+        {
+          "name": "Stream products (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reactive/products/sse?count=200&delayMs=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reactive",
+                "products",
+                "sse"
+              ],
+              "query": [
+                {
+                  "key": "count",
+                  "value": "200",
+                  "description": "Number of products to stream (default 200)."
+                },
+                {
+                  "key": "delayMs",
+                  "value": "100",
+                  "description": "Delay between items in milliseconds (default 100ms)."
+                }
+              ]
+            },
+            "description": "Streams products as Server-Sent Events (SSE) with a delay between items. Ideal for real-time browser updates."
+          },
+          "response": []
+        },
+        {
+          "name": "Infinite product stream (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/event-stream"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/reactive/products/infinite?intervalMs=1000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "reactive",
+                "products",
+                "infinite"
+              ],
+              "query": [
+                {
+                  "key": "intervalMs",
+                  "value": "1000",
+                  "description": "Interval between items in milliseconds (default 1000ms)."
+                }
+              ]
+            },
+            "description": "Continuously streams products as SSE until the client disconnects. Useful for dashboards and monitoring."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
+

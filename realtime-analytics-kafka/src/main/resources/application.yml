@@ -1,0 +1,115 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: realtime-analytics-kafka
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    
+    consumer:
+      group-id: analytics-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.example.analytics.model
+    
+    streams:
+      application-id: analytics-streams
+      properties:
+        default.key.serde: org.apache.kafka.common.serialization.Serdes$StringSerde
+        default.value.serde: org.springframework.kafka.support.serializer.JsonSerde
+        commit.interval.ms: 1000
+        cache.max.bytes.buffering: 10485760
+
+# Kafka Topics
+app:
+  kafka:
+    topics:
+      metrics-raw: metrics-raw
+      metrics-aggregated: metrics-aggregated
+      alerts: alerts
+    partitions: 3
+    replication-factor: 1
+
+# Alerting Configuration
+alerting:
+  enabled: true
+  
+  # Default alert rules
+  rules:
+    - name: high-error-rate
+      metric-name: error_rate
+      metric-type: ERROR_RATE
+      operator: GREATER_THAN
+      threshold: 5.0
+      severity: CRITICAL
+      enabled: true
+    
+    - name: high-latency
+      metric-name: api_latency
+      metric-type: LATENCY
+      operator: GREATER_THAN
+      threshold: 1000.0
+      severity: WARNING
+      enabled: true
+    
+    - name: high-cpu-usage
+      metric-name: cpu_usage
+      metric-type: CPU_USAGE
+      operator: GREATER_THAN
+      threshold: 80.0
+      severity: WARNING
+      enabled: true
+
+  # Notification channels
+  slack:
+    enabled: false
+    webhook-url: ${SLACK_WEBHOOK_URL:}
+    channel: "#alerts"
+    username: "Analytics Bot"
+  
+  pagerduty:
+    enabled: false
+    routing-key: ${PAGERDUTY_ROUTING_KEY:}
+    api-url: https://events.pagerduty.com/v2/enqueue
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,kafka
+  endpoint:
+    health:
+      show-details: always
+  health:
+    kafka:
+      enabled: true
+
+# OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+
+# Logging
+logging:
+  level:
+    root: INFO
+    com.example.analytics: DEBUG
+    org.apache.kafka: WARN
+    org.springframework.kafka: INFO

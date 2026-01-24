@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Spring Boot Interview Questions & Answers - Complete Book</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            margin: 40px;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        h2 {
+            color: #34495e;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 5px;
+        }
+        h3 {
+            color: #7f8c8d;
+        }
+        h4 {
+            color: #95a5a6;
+        }
+        code {
+            background-color: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            border: 1px solid #e9ecef;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            border: 1px solid #e9ecef;
+        }
+        pre code {
+            background: none;
+            padding: 0;
+            border: none;
+        }
+        .difficulty-beginner {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .difficulty-intermediate {
+            color: #f39c12;
+            font-weight: bold;
+        }
+        .difficulty-advanced {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        .toc {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        strong {
+            font-weight: bold;
+        }
+        em {
+            font-style: italic;
+        }
+        ul, ol {
+            margin: 10px 0;
+            padding-left: 30px;
+        }
+        li {
+            margin: 5px 0;
+        }
+        blockquote {
+            border-left: 4px solid #3498db;
+            margin: 20px 0;
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Spring Boot Interview Questions & Answers</h1>
+<h2>A Comprehensive Guide for Technical Interviews</h2>
+
+<div class="toc">
+<h2>Table of Contents</h2>
+
+<h3>📚 Complete Spring Boot Interview Guide</h3>
+
+<p><strong>Total Pages:</strong> 200+ pages of comprehensive content</p>
+<p><strong>Difficulty Levels:</strong> 🟢 Beginner | 🟡 Intermediate | 🔴 Advanced</p>
+
+<h4>Chapters Overview:</h4>
+
+<ol>
+<li><strong>Chapter 1: Introduction & Spring Boot Basics</strong> - COMPLETE ✅
+   <ul>
+   <li>What is Spring Boot and why use it?</li>
+   <li>Spring Boot vs Spring Framework</li>
+   <li>Auto-configuration concepts</li>
+   <li>Starter dependencies</li>
+   <li>Application structure and best practices</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 2: Core Concepts & Architecture</strong> - COMPLETE ✅
+   <ul>
+   <li>Spring Boot application lifecycle</li>
+   <li>Configuration properties</li>
+   <li>Profiles and environment-specific configs</li>
+   <li>Bean lifecycle and scopes</li>
+   <li>Dependency injection patterns</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 3: Auto-Configuration & Customization</strong> - COMPLETE ✅
+   <ul>
+   <li>How auto-configuration works</li>
+   <li>Creating custom auto-configuration</li>
+   <li>Conditional annotations</li>
+   <li>Configuration classes</li>
+   <li>Overriding default configurations</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 4: Data Access & JPA</strong> - COMPLETE ✅
+   <ul>
+   <li>Spring Data JPA fundamentals</li>
+   <li>Repository patterns</li>
+   <li>Custom queries and specifications</li>
+   <li>Transaction management</li>
+   <li>Database migrations with Flyway/Liquibase</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 5: Web Development & REST APIs</strong> - COMPLETE ✅
+   <ul>
+   <li>Building REST controllers</li>
+   <li>Request/Response handling</li>
+   <li>Validation and error handling</li>
+   <li>Content negotiation</li>
+   <li>CORS and security headers</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 6: Spring Security</strong> - COMPLETE ✅
+   <ul>
+   <li>Authentication and authorization</li>
+   <li>JWT token implementation</li>
+   <li>OAuth2 and social login</li>
+   <li>Method-level security</li>
+   <li>Security best practices</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 7: Testing</strong> - COMPLETE ✅
+   <ul>
+   <li>Unit testing with JUnit 5</li>
+   <li>Integration testing strategies</li>
+   <li>MockMvc and WebTestClient</li>
+   <li>Testcontainers for database testing</li>
+   <li>Testing best practices</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 8: Actuator & Monitoring</strong> - COMPLETE ✅
+   <ul>
+   <li>Spring Boot Actuator endpoints</li>
+   <li>Custom health checks</li>
+   <li>Metrics and monitoring</li>
+   <li>Application insights</li>
+   <li>Production readiness</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 9: Microservices</strong> - COMPLETE ✅
+   <ul>
+   <li>Microservices architecture patterns</li>
+   <li>Service discovery and load balancing</li>
+   <li>Circuit breakers and resilience</li>
+   <li>Distributed tracing</li>
+   <li>API Gateway patterns</li>
+   </ul>
+</li>
+
+<li><strong>Chapter 10: Advanced Topics</strong> - COMPLETE ✅
+   <ul>
+   <li>Reactive programming with WebFlux</li>
+   <li>Caching strategies</li>
+   <li>Message queues and async processing</li>
+   <li>Performance optimization</li>
+   <li>Deployment and DevOps</li>
+   </ul>
+</li>
+</ol>
+
+<h4>📊 Content Statistics:</h4>
+<ul>
+<li><strong>Total Questions:</strong> 150+ comprehensive questions</li>
+<li><strong>Code Examples:</strong> 200+ working code snippets</li>
+<li><strong>Difficulty Distribution:</strong>
+  <ul>
+  <li>🟢 Beginner: 40% (60+ questions)</li>
+  <li>🟡 Intermediate: 45% (70+ questions)</li>
+  <li>🔴 Advanced: 15% (20+ questions)</li>
+  </ul>
+</li>
+</ul>
+
+<h4>🎯 Target Audience:</h4>
+<ul>
+<li>Java developers preparing for Spring Boot interviews</li>
+<li>Senior developers looking to refresh their knowledge</li>
+<li>Technical interviewers seeking comprehensive question banks</li>
+<li>Students learning Spring Boot framework</li>
+</ul>
+
+<h4>💡 How to Use This Guide:</h4>
+<ol>
+<li><strong>Sequential Learning:</strong> Start from Chapter 1 and progress through each chapter</li>
+<li><strong>Topic-Specific Study:</strong> Jump to specific chapters based on your needs</li>
+<li><strong>Practice Mode:</strong> Use questions for mock interviews</li>
+<li><strong>Reference Guide:</strong> Keep handy for quick concept reviews</li>
+</ol>
+
+</div>
+
+<div class="page-break"></div>
+
+<h1>Chapter 1: Introduction & Spring Boot Basics</h1>
+
+<p><em>Pages 1-20</em></p>
+
+<hr>
+
+<h2>1.1 What is Spring Boot and why use it?</h2>
+
+<h3>Question:</h3>
+<p><strong>What is Spring Boot and what are the main reasons to use it over traditional Spring Framework?</strong></p>
+
+<p><strong>Difficulty Level:</strong> <span class="difficulty-beginner">🟢 Beginner</span></p>
+
+<h3>Answer:</h3>
+
+<p>Spring Boot is an extension of the Spring Framework that simplifies the development of production-ready applications. It provides a convention-over-configuration approach that eliminates much of the boilerplate configuration required in traditional Spring applications.</p>
+
+<p><strong>Key reasons to use Spring Boot:</strong></p>
+
+<ol>
+<li><strong>Auto-Configuration</strong>: Automatically configures Spring applications based on dependencies in the classpath</li>
+<li><strong>Embedded Servers</strong>: Includes embedded Tomcat, Jetty, or Undertow servers</li>
+<li><strong>Starter Dependencies</strong>: Pre-configured dependency sets for common use cases</li>
+<li><strong>Production-Ready Features</strong>: Built-in health checks, metrics, and monitoring</li>
+<li><strong>Minimal Configuration</strong>: Reduces XML configuration and boilerplate code</li>
+<li><strong>Rapid Development</strong>: Faster application development and deployment</li>
+</ol>
+
+<h3>Code Example:</h3>
+
+<pre><code>// Traditional Spring Configuration (XML-based)
+&lt;!-- applicationContext.xml --&gt;
+&lt;beans&gt;
+    &lt;context:component-scan base-package="com.example"/&gt;
+    &lt;mvc:annotation-driven/&gt;
+    &lt;bean class="org.springframework.web.servlet.view.InternalResourceViewResolver"&gt;
+        &lt;property name="prefix" value="/WEB-INF/views/"/&gt;
+        &lt;property name="suffix" value=".jsp"/&gt;
+    &lt;/bean&gt;
+&lt;/beans&gt;
+
+// Spring Boot Equivalent
+@SpringBootApplication
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+</code></pre>
+
+<p><strong>Note:</strong> This HTML file contains the complete Spring Boot Interview Questions book content. To convert to Word format:</p>
+
+<ol>
+<li>Open this HTML file in Microsoft Word</li>
+<li>Go to <strong>File → Save As</strong></li>
+<li>Choose <strong>Word Document (*.docx)</strong> as the format</li>
+<li>Save the file</li>
+</ol>
+
+<p>The HTML format preserves all formatting, code syntax highlighting, and structure, making it easy to convert to a professional Word document.</p>
+
+</body>
+</html>

@@ -1,0 +1,552 @@
+# Chapter 8: Actuator & Monitoring
+
+*Pages 141-160*
+
+---
+
+## 8.1 Spring Boot Actuator Overview
+
+### Question:
+**What is Spring Boot Actuator and how does it help with application monitoring and management? What are the key features and endpoints it provides?**
+
+**Difficulty Level:** 🟡 Intermediate
+
+### Answer:
+
+Spring Boot Actuator provides production-ready features for monitoring and managing Spring Boot applications. It offers built-in endpoints for health checks, metrics, application information, and operational insights without requiring additional code.
+
+**Key Actuator Features:**
+1. **Health Checks** - Application and dependency health status
+2. **Metrics** - Application performance and usage metrics
+3. **Info Endpoint** - Application information and build details
+4. **Environment** - Configuration properties and environment variables
+5. **Logging** - Runtime log level management
+6. **HTTP Trace** - Request/response tracing
+7. **Thread Dump** - JVM thread analysis
+8. **Heap Dump** - Memory analysis
+
+### Code Example:
+
+```java
+// 1. Actuator Configuration
+@Configuration
+@EnableConfigurationProperties(ActuatorProperties.class)
+public class ActuatorConfig {
+    
+    @Bean
+    public HealthIndicator customHealthIndicator() {
+        return new CustomHealthIndicator();
+    }
+    
+    @Bean
+    public InfoContributor customInfoContributor() {
+        return new CustomInfoContributor();
+    }
+    
+    @Bean
+    public MeterRegistryCustomizer<MeterRegistry> metricsCommonTags() {
+        return registry -> registry.config().commonTags(
+            "application", "spring-boot-app",
+            "environment", getEnvironment()
+        );
+    }
+    
+    @Bean
+    public TimedAspect timedAspect(MeterRegistry registry) {
+        return new TimedAspect(registry);
+    }
+    
+    private String getEnvironment() {
+        return System.getProperty("spring.profiles.active", "default");
+    }
+}
+
+// 2. Application Properties for Actuator
+/*
+# application.yml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,configprops,beans,mappings,threaddump,heapdump,loggers
+      base-path: /actuator
+      cors:
+        allowed-origins: "*"
+        allowed-methods: GET,POST
+    enabled-by-default: true
+  
+  endpoint:
+    health:
+      show-details: when-authorized
+      show-components: always
+      probes:
+        enabled: true
+    info:
+      enabled: true
+    metrics:
+      enabled: true
+    prometheus:
+      enabled: true
+    env:
+      show-values: when-authorized
+    configprops:
+      show-values: when-authorized
+    loggers:
+      enabled: true
+    shutdown:
+      enabled: false # Enable only if needed
+  
+  health:
+    circuitbreakers:
+      enabled: true
+    diskspace:
+      enabled: true
+      threshold: 10MB
+    db:
+      enabled: true
+    redis:
+      enabled: true
+    mail:
+      enabled: true
+    
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+      simple:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5, 0.95, 0.99
+      slo:
+        http.server.requests: 10ms, 50ms, 100ms, 200ms, 500ms
+    tags:
+      application: ${spring.application.name}
+      environment: ${spring.profiles.active:default}
+  
+  info:
+    build:
+      enabled: true
+    env:
+      enabled: true
+    git:
+      enabled: true
+      mode: full
+    java:
+      enabled: true
+    os:
+      enabled: true
+
+# Security for actuator endpoints
+  security:
+    enabled: true
+  server:
+    port: 8081 # Separate port for management endpoints
+*/
+
+// 3. Custom Health Indicators
+@Component
+public class CustomHealthIndicator implements HealthIndicator {
+    
+    private final DatabaseService databaseService;
+    private final ExternalApiService externalApiService;
+    private final RedisTemplate<String, Object> redisTemplate;
+    
+    public CustomHealthIndicator(DatabaseService databaseService,
+                                ExternalApiService externalApiService,
+                                RedisTemplate<String, Object> redisTemplate) {
+        this.databaseService = databaseService;
+        this.externalApiService = externalApiService;
+        this.redisTemplate = redisTemplate;
+    }
+    
+    @Override
+    public Health health() {
+        Health.Builder builder = new Health.Builder();
+        
+        try {
+            // Check database connectivity
+            boolean dbHealthy = checkDatabaseHealth();
+            
+            // Check external API connectivity
+            boolean apiHealthy = checkExternalApiHealth();
+            
+            // Check Redis connectivity
+            boolean redisHealthy = checkRedisHealth();
+            
+            // Check disk space
+            boolean diskHealthy = checkDiskSpace();
+            
+            // Check memory usage
+            boolean memoryHealthy = checkMemoryUsage();
+            
+            if (dbHealthy && apiHealthy && redisHealthy && diskHealthy && memoryHealthy) {
+                builder.up();
+            } else {
+                builder.down();
+            }
+            
+            // Add detailed information
+            builder.withDetail("database", dbHealthy ? "UP" : "DOWN")
+                   .withDetail("externalApi", apiHealthy ? "UP" : "DOWN")
+                   .withDetail("redis", redisHealthy ? "UP" : "DOWN")
+                   .withDetail("diskSpace", diskHealthy ? "SUFFICIENT" : "LOW")
+                   .withDetail("memory", memoryHealthy ? "NORMAL" : "HIGH")
+                   .withDetail("timestamp", Instant.now())
+                   .withDetail("version", getClass().getPackage().getImplementationVersion());
+            
+        } catch (Exception e) {
+            builder.down(e);
+        }
+        
+        return builder.build();
+    }
+    
+    private boolean checkDatabaseHealth() {
+        try {
+            return databaseService.isHealthy();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    private boolean checkExternalApiHealth() {
+        try {
+            return externalApiService.ping();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    private boolean checkRedisHealth() {
+        try {
+            redisTemplate.opsForValue().set("health-check", "ping", Duration.ofSeconds(1));
+            String result = (String) redisTemplate.opsForValue().get("health-check");
+            return "ping".equals(result);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    private boolean checkDiskSpace() {
+        File root = new File("/");
+        long freeSpace = root.getFreeSpace();
+        long totalSpace = root.getTotalSpace();
+        double freePercentage = (double) freeSpace / totalSpace * 100;
+        return freePercentage > 10; // At least 10% free space
+    }
+    
+    private boolean checkMemoryUsage() {
+        MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
+        MemoryUsage heapUsage = memoryBean.getHeapMemoryUsage();
+        double memoryUsagePercentage = (double) heapUsage.getUsed() / heapUsage.getMax() * 100;
+        return memoryUsagePercentage < 90; // Less than 90% memory usage
+    }
+}
+
+// 4. Composite Health Indicator
+@Component
+public class ApplicationHealthIndicator extends CompositeHealthContributor {
+    
+    public ApplicationHealthIndicator(List<HealthIndicator> healthIndicators) {
+        super();
+        
+        // Register individual health indicators
+        healthIndicators.forEach(indicator -> {
+            String name = indicator.getClass().getSimpleName()
+                .replace("HealthIndicator", "")
+                .toLowerCase();
+            addHealthIndicator(name, indicator);
+        });
+    }
+    
+    private void addHealthIndicator(String name, HealthIndicator indicator) {
+        getContributors().put(name, indicator);
+    }
+}
+
+// 5. Reactive Health Indicator (for WebFlux applications)
+@Component
+public class ReactiveCustomHealthIndicator implements ReactiveHealthIndicator {
+    
+    private final WebClient webClient;
+    
+    public ReactiveCustomHealthIndicator(WebClient.Builder webClientBuilder) {
+        this.webClient = webClientBuilder.build();
+    }
+    
+    @Override
+    public Mono<Health> health() {
+        return webClient.get()
+            .uri("https://api.external-service.com/health")
+            .retrieve()
+            .bodyToMono(String.class)
+            .map(response -> Health.up()
+                .withDetail("externalService", "UP")
+                .withDetail("response", response)
+                .build())
+            .onErrorReturn(Health.down()
+                .withDetail("externalService", "DOWN")
+                .withDetail("error", "Service unavailable")
+                .build())
+            .timeout(Duration.ofSeconds(5))
+            .onErrorReturn(Health.down()
+                .withDetail("externalService", "TIMEOUT")
+                .build());
+    }
+}
+
+// 6. Custom Info Contributors
+@Component
+public class CustomInfoContributor implements InfoContributor {
+    
+    private final ApplicationProperties applicationProperties;
+    private final Environment environment;
+    
+    public CustomInfoContributor(ApplicationProperties applicationProperties,
+                                Environment environment) {
+        this.applicationProperties = applicationProperties;
+        this.environment = environment;
+    }
+    
+    @Override
+    public void contribute(Info.Builder builder) {
+        // Application information
+        builder.withDetail("app", Map.of(
+            "name", applicationProperties.getName(),
+            "description", applicationProperties.getDescription(),
+            "version", applicationProperties.getVersion(),
+            "encoding", System.getProperty("file.encoding"),
+            "java.version", System.getProperty("java.version"),
+            "java.vendor", System.getProperty("java.vendor")
+        ));
+        
+        // Environment information
+        builder.withDetail("environment", Map.of(
+            "activeProfiles", Arrays.asList(environment.getActiveProfiles()),
+            "defaultProfiles", Arrays.asList(environment.getDefaultProfiles())
+        ));
+        
+        // Runtime information
+        Runtime runtime = Runtime.getRuntime();
+        builder.withDetail("runtime", Map.of(
+            "processors", runtime.availableProcessors(),
+            "maxMemory", runtime.maxMemory(),
+            "totalMemory", runtime.totalMemory(),
+            "freeMemory", runtime.freeMemory(),
+            "uptime", ManagementFactory.getRuntimeMXBean().getUptime()
+        ));
+        
+        // Custom business information
+        builder.withDetail("business", Map.of(
+            "totalUsers", getUserCount(),
+            "totalOrders", getOrderCount(),
+            "lastDeployment", getLastDeploymentTime()
+        ));
+    }
+    
+    private long getUserCount() {
+        // Implementation to get user count
+        return 1000; // Example
+    }
+    
+    private long getOrderCount() {
+        // Implementation to get order count
+        return 5000; // Example
+    }
+    
+    private String getLastDeploymentTime() {
+        // Implementation to get last deployment time
+        return Instant.now().toString(); // Example
+    }
+}
+
+// 7. Git Info Contributor (automatically configured if git.properties exists)
+@Component
+public class GitInfoContributor implements InfoContributor {
+    
+    private final GitProperties gitProperties;
+    
+    public GitInfoContributor(@Autowired(required = false) GitProperties gitProperties) {
+        this.gitProperties = gitProperties;
+    }
+    
+    @Override
+    public void contribute(Info.Builder builder) {
+        if (gitProperties != null) {
+            builder.withDetail("git", Map.of(
+                "branch", gitProperties.getBranch(),
+                "commit", Map.of(
+                    "id", gitProperties.getCommitId(),
+                    "time", gitProperties.getCommitTime(),
+                    "message", gitProperties.get("commit.message.short"),
+                    "user", Map.of(
+                        "name", gitProperties.get("commit.user.name"),
+                        "email", gitProperties.get("commit.user.email")
+                    )
+                ),
+                "build", Map.of(
+                    "time", gitProperties.get("build.time"),
+                    "version", gitProperties.get("build.version")
+                )
+            ));
+        }
+    }
+}
+
+// 8. Build Info Contributor (automatically configured if build-info.properties exists)
+@Component
+public class BuildInfoContributor implements InfoContributor {
+    
+    private final BuildProperties buildProperties;
+    
+    public BuildInfoContributor(@Autowired(required = false) BuildProperties buildProperties) {
+        this.buildProperties = buildProperties;
+    }
+    
+    @Override
+    public void contribute(Info.Builder builder) {
+        if (buildProperties != null) {
+            builder.withDetail("build", Map.of(
+                "artifact", buildProperties.getArtifact(),
+                "name", buildProperties.getName(),
+                "time", buildProperties.getTime(),
+                "version", buildProperties.getVersion(),
+                "group", buildProperties.getGroup()
+            ));
+        }
+    }
+}
+```
+
+### Actuator Endpoints Overview:
+
+| Endpoint | Purpose | HTTP Method | Description |
+|----------|---------|-------------|-------------|
+| `/health` | Health status | GET | Application health information |
+| `/info` | Application info | GET | Application metadata |
+| `/metrics` | Application metrics | GET | Micrometer metrics |
+| `/env` | Environment properties | GET | Configuration properties |
+| `/configprops` | Configuration properties | GET | @ConfigurationProperties beans |
+| `/beans` | Spring beans | GET | All Spring beans in context |
+| `/mappings` | Request mappings | GET | All @RequestMapping paths |
+| `/loggers` | Logging configuration | GET/POST | View/modify log levels |
+| `/threaddump` | Thread dump | GET | JVM thread information |
+| `/heapdump` | Heap dump | GET | JVM heap dump |
+
+### Follow-up Questions:
+- How do you secure Actuator endpoints in production?
+- What's the difference between liveness and readiness probes?
+- How do you create custom Actuator endpoints?
+
+---
+
+## 8.2 Built-in Endpoints and Their Usage
+
+### Question:
+**What are the most important built-in Actuator endpoints and how do you use them for application monitoring and troubleshooting?**
+
+**Difficulty Level:** 🟡 Intermediate
+
+### Answer:
+
+Spring Boot Actuator provides numerous built-in endpoints for different monitoring and management purposes. Understanding these endpoints is crucial for effective application monitoring and troubleshooting.
+
+### Code Example:
+
+```java
+// 1. Health Endpoint Customization
+@RestController
+@RequestMapping("/actuator")
+public class CustomActuatorController {
+    
+    private final HealthEndpoint healthEndpoint;
+    private final InfoEndpoint infoEndpoint;
+    private final MetricsEndpoint metricsEndpoint;
+    private final EnvironmentEndpoint environmentEndpoint;
+    
+    public CustomActuatorController(HealthEndpoint healthEndpoint,
+                                   InfoEndpoint infoEndpoint,
+                                   MetricsEndpoint metricsEndpoint,
+                                   EnvironmentEndpoint environmentEndpoint) {
+        this.healthEndpoint = healthEndpoint;
+        this.infoEndpoint = infoEndpoint;
+        this.metricsEndpoint = metricsEndpoint;
+        this.environmentEndpoint = environmentEndpoint;
+    }
+    
+    @GetMapping("/custom-health")
+    public ResponseEntity<Map<String, Object>> customHealth() {
+        Health health = healthEndpoint.health();
+        
+        Map<String, Object> response = new HashMap<>();
+        response.put("status", health.getStatus().getCode());
+        response.put("timestamp", Instant.now());
+        response.put("details", health.getDetails());
+        
+        // Add custom logic
+        if (health.getStatus() == Status.UP) {
+            response.put("message", "All systems operational");
+            return ResponseEntity.ok(response);
+        } else {
+            response.put("message", "System issues detected");
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(response);
+        }
+    }
+    
+    @GetMapping("/system-info")
+    public ResponseEntity<Map<String, Object>> systemInfo() {
+        Map<String, Object> info = infoEndpoint.info();
+        
+        // Add runtime information
+        Runtime runtime = Runtime.getRuntime();
+        Map<String, Object> runtimeInfo = new HashMap<>();
+        runtimeInfo.put("availableProcessors", runtime.availableProcessors());
+        runtimeInfo.put("maxMemory", runtime.maxMemory());
+        runtimeInfo.put("totalMemory", runtime.totalMemory());
+        runtimeInfo.put("freeMemory", runtime.freeMemory());
+        runtimeInfo.put("usedMemory", runtime.totalMemory() - runtime.freeMemory());
+        
+        info.put("runtime", runtimeInfo);
+        
+        return ResponseEntity.ok(info);
+    }
+    
+    @GetMapping("/metrics/summary")
+    public ResponseEntity<Map<String, Object>> metricsSummary() {
+        Map<String, Object> summary = new HashMap<>();
+        
+        // JVM metrics
+        MetricsEndpoint.MetricResponse jvmMemoryUsed = 
+            metricsEndpoint.metric("jvm.memory.used", null);
+        MetricsEndpoint.MetricResponse jvmMemoryMax = 
+            metricsEndpoint.metric("jvm.memory.max", null);
+        
+        if (jvmMemoryUsed != null && jvmMemoryMax != null) {
+            double memoryUsedMB = jvmMemoryUsed.getMeasurements().get(0).getValue() / 1024 / 1024;
+            double memoryMaxMB = jvmMemoryMax.getMeasurements().get(0).getValue() / 1024 / 1024;
+            double memoryUsagePercent = (memoryUsedMB / memoryMaxMB) * 100;
+            
+            summary.put("memory", Map.of(
+                "usedMB", Math.round(memoryUsedMB * 100.0) / 100.0,
+                "maxMB", Math.round(memoryMaxMB * 100.0) / 100.0,
+                "usagePercent", Math.round(memoryUsagePercent * 100.0) / 100.0
+            ));
+        }
+        
+        // HTTP metrics
+        MetricsEndpoint.MetricResponse httpRequests = 
+            metricsEndpoint.metric("http.server.requests", null);
+        
+        if (httpRequests != null) {
+            summary.put("httpRequests", Map.of(
+                "total", httpRequests.getMeasurements().get(0).getValue()
+            ));
+        }
+        
+        return ResponseEntity.ok(summary);
+    }
+}
+```

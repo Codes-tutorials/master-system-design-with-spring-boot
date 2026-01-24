@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Football Stream</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .scoreboard {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+        .team {
+            font-size: 1.5em;
+            font-weight: bold;
+            text-align: center;
+            width: 40%;
+        }
+        .score {
+            font-size: 3em;
+            font-weight: bold;
+            background: rgba(0,0,0,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+        .status {
+            text-align: center;
+            padding: 5px;
+            background: #222;
+            color: #eee;
+            font-size: 0.9em;
+        }
+        .events {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .event-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            animation: fadeIn 0.5s ease;
+        }
+        .event-item:last-child {
+            border-bottom: none;
+        }
+        .event-time {
+            font-weight: bold;
+            color: #555;
+            width: 50px;
+        }
+        .event-icon {
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+        .event-desc {
+            flex-grow: 1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            color: white;
+            margin-left: 5px;
+        }
+        .badge-goal { background-color: #28a745; }
+        .badge-card { background-color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="status" id="matchStatus">Loading...</div>
+        <div class="scoreboard">
+            <div class="team" id="homeTeam">Home</div>
+            <div class="score">
+                <span id="homeScore">0</span> - <span id="awayScore">0</span>
+            </div>
+            <div class="team" id="awayTeam">Away</div>
+        </div>
+        <div class="events" id="eventsList">
+            <!-- Events will be added here -->
+        </div>
+    </div>
+
+    <script>
+        let currentMatchId = null;
+
+        async function init() {
+            try {
+                // 1. Get Current Match ID
+                const matchRes = await fetch('/api/matches/current');
+                const matchData = await matchRes.json();
+                currentMatchId = matchData.matchId;
+
+                // 2. Get Initial State
+                loadInitialState(currentMatchId);
+
+                // 3. Connect to Stream
+                connectToStream();
+            } catch (error) {
+                console.error("Initialization failed:", error);
+            }
+        }
+
+        async function loadInitialState(matchId) {
+            try {
+                const res = await fetch(`/api/matches/${matchId}`);
+                if (!res.ok) return;
+                const state = await res.json();
+                
+                updateScoreboard(state);
+                
+                // Clear and populate events
+                const list = document.getElementById('eventsList');
+                list.innerHTML = '';
+                state.events.forEach(addEventToUI);
+                
+                // Scroll to bottom
+                list.scrollTop = list.scrollHeight;
+            } catch (error) {
+                console.error("Failed to load state:", error);
+            }
+        }
+
+        function updateScoreboard(state) {
+            document.getElementById('homeTeam').textContent = state.homeTeam;
+            document.getElementById('awayTeam').textContent = state.awayTeam;
+            document.getElementById('homeScore').textContent = state.homeScore;
+            document.getElementById('awayScore').textContent = state.awayScore;
+            document.getElementById('matchStatus').textContent = state.status;
+        }
+
+        function connectToStream() {
+            const eventSource = new EventSource('/api/stream');
+
+            eventSource.onmessage = function(event) {
+                const data = JSON.parse(event.data);
+                console.log("New event:", data);
+
+                // Filter by matchId if needed, currently we assume one match
+                if (data.matchId !== currentMatchId) {
+                    // Optional: could switch match context if a new match started
+                    // For now, just ignore or log
+                }
+
+                addEventToUI(data);
+                handleScoreUpdate(data);
+            };
+
+            eventSource.onerror = function(err) {
+                console.error("EventSource failed:", err);
+                eventSource.close();
+                // Retry logic could go here
+            };
+        }
+
+        function handleScoreUpdate(event) {
+            if (event.type === 'GOAL') {
+                const homeTeam = document.getElementById('homeTeam').textContent;
+                if (event.team === homeTeam) {
+                    const score = document.getElementById('homeScore');
+                    score.textContent = parseInt(score.textContent) + 1;
+                } else {
+                    const score = document.getElementById('awayScore');
+                    score.textContent = parseInt(score.textContent) + 1;
+                }
+            } else if (event.type === 'START') {
+                document.getElementById('matchStatus').textContent = 'LIVE';
+            } else if (event.type === 'END') {
+                document.getElementById('matchStatus').textContent = 'FINISHED';
+            }
+        }
+
+        function addEventToUI(event) {
+            const list = document.getElementById('eventsList');
+            const item = document.createElement('div');
+            item.className = 'event-item';
+            
+            let icon = '⚽';
+            let badge = '';
+            
+            if (event.type === 'GOAL') {
+                icon = '⚽';
+                badge = '<span class="badge badge-goal">GOAL</span>';
+            } else if (event.type === 'CARD') {
+                icon = '🟨';
+                badge = '<span class="badge badge-card">CARD</span>';
+            } else if (event.type === 'START') {
+                icon = '▶️';
+            } else if (event.type === 'END') {
+                icon = '🏁';
+            } else {
+                icon = '⏱️';
+            }
+
+            item.innerHTML = `
+                <div class="event-time">${event.minute}'</div>
+                <div class="event-icon">${icon}</div>
+                <div class="event-desc">
+                    ${event.description} ${badge}
+                </div>
+            `;
+            
+            // Prepend to show newest at top? Or append?
+            // Usually live feeds show newest at top.
+            // But if I want to read history, top to bottom is chronological.
+            // Let's prepend for "Live Feed" style.
+            list.insertBefore(item, list.firstChild);
+        }
+
+        init();
+    </script>
+</body>
+</html>
