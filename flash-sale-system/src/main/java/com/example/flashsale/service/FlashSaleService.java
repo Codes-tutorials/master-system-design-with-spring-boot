@@ -76,10 +76,21 @@ public class FlashSaleService {
         boolean offer = orderQueue.offer(order);
         if (!offer) {
             // Queue full - rollback redis (optional, complex in distributed system)
+            revertStock(productId); // Revert immediately if queue is full
             return "System Busy";
         }
 
         return "Order Processing";
+    }
+
+    public void revertStock(Long productId) {
+        String key = "product_stock_" + productId;
+        try {
+            redisTemplate.opsForValue().increment(key);
+            log.info("Stock reverted for product: {}", productId);
+        } catch (Exception e) {
+            log.error("Failed to revert stock for product: " + productId, e);
+        }
     }
 
     // Async Consumer

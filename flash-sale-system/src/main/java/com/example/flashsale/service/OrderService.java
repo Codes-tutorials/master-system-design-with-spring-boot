@@ -25,6 +25,11 @@ public class OrderService {
     @Transactional
     public void processOrder(StockOrder order) {
         try {
+            // Simulate Payment (20% chance of failure)
+            if (order.getUserId() % 5 == 0) {
+                throw new RuntimeException("Payment Failed for user: " + order.getUserId());
+            }
+
             // 1. Decrement DB Stock (Optimistic Locking)
             Product product = productRepository.findById(order.getProductId()).orElse(null);
             if (product == null) {

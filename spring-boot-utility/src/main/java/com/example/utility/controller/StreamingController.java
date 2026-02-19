@@ -7,13 +7,12 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
@@ -38,15 +37,20 @@ import java.nio.charset.StandardCharsets;
  * 
  * Best for: Large file downloads, data exports, infinite streams
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/streaming")
-@RequiredArgsConstructor
 @Tag(name = "3. Streaming", description = "Stream data progressively")
 public class StreamingController {
 
+    private static final Logger log = LoggerFactory.getLogger(StreamingController.class);
+
     private final ProductDataService productDataService;
     private final ObjectMapper objectMapper;
+
+    public StreamingController(ProductDataService productDataService, ObjectMapper objectMapper) {
+        this.productDataService = productDataService;
+        this.objectMapper = objectMapper;
+    }
 
     /**
      * Stream products as JSON array.
@@ -118,6 +122,24 @@ public class StreamingController {
 
             log.info("Completed streaming {} products as NDJSON", count);
         };
+    }
+
+    /**
+     * Stream products from DB as NDJSON.
+     * Example: GET /api/v1/streaming/products/db/ndjson
+     */
+    @GetMapping(value = "/products/db/ndjson", produces = "application/x-ndjson")
+    @Operation(summary = "Stream products from DB (NDJSON)", description = "Streams products from DB using JPA Stream.")
+    public StreamingResponseBody streamProductsDbNdjson(HttpServletResponse response) {
+        log.info("Streaming products from DB as NDJSON");
+        response.setContentType("application/x-ndjson");
+        return outputStream -> productDataService.streamProductsToOutput(outputStream, objectMapper);
+    }
+
+    @PostMapping("/seed")
+    @Operation(summary = "Seed database", description = "Seed database with products.")
+    public void seedDatabase(@RequestParam(defaultValue = "1000") int count) {
+        productDataService.seedDatabase(count);
     }
 
     /**

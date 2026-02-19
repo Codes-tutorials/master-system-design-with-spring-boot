@@ -6,8 +6,8 @@ import com.example.utility.service.ProductDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,14 +32,18 @@ import java.util.List;
  * 
  * Best for: UI lists, tables, any paginated display
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/paginated")
-@RequiredArgsConstructor
 @Tag(name = "2. Pagination", description = "Return data in pages")
 public class PaginatedController {
 
+    private static final Logger log = LoggerFactory.getLogger(PaginatedController.class);
+
     private final ProductDataService productDataService;
+
+    public PaginatedController(ProductDataService productDataService) {
+        this.productDataService = productDataService;
+    }
 
     /**
      * Get products with pagination.
@@ -98,7 +102,7 @@ public class PaginatedController {
                 "pageSize", size,
                 "totalPages", totalPages,
                 "pages", java.util.stream.IntStream.range(0, totalPages)
-                        .mapToObj(p -> "/api/v1/paginated/products?page=" + p + "&size=" + size + "&total=" + total)
-                        .toList()));
+                        .mapToObj(i -> String.format("/api/v1/paginated/products?page=%d&size=%d&total=%d", i, size, total))
+                        .collect(java.util.stream.Collectors.toList())));
     }
 }

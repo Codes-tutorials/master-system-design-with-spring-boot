@@ -1,13 +1,12 @@
 package com.example.utility.controller;
 
-import com.example.utility.model.PagedResponse;
 import com.example.utility.model.Product;
 import com.example.utility.service.ProductDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,14 +30,18 @@ import java.util.List;
  * 
  * Best for: Small to medium datasets (< 1000 items)
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/simple")
-@RequiredArgsConstructor
 @Tag(name = "1. Simple List", description = "Return all data at once")
 public class SimpleListController {
 
+    private static final Logger log = LoggerFactory.getLogger(SimpleListController.class);
+
     private final ProductDataService productDataService;
+
+    public SimpleListController(ProductDataService productDataService) {
+        this.productDataService = productDataService;
+    }
 
     /**
      * Get all products at once.

@@ -5,8 +5,8 @@ import com.example.utility.service.ProductDataService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
@@ -34,14 +34,18 @@ import java.time.Duration;
  * 
  * Best for: Real-time updates, high-throughput systems, SSE
  */
-@Slf4j
 @RestController
 @RequestMapping("/api/v1/reactive")
-@RequiredArgsConstructor
 @Tag(name = "4. Reactive Flux", description = "Reactive streaming with backpressure")
 public class ReactiveController {
 
+    private static final Logger log = LoggerFactory.getLogger(ReactiveController.class);
+
     private final ProductDataService productDataService;
+
+    public ReactiveController(ProductDataService productDataService) {
+        this.productDataService = productDataService;
+    }
 
     /**
      * Stream products as reactive Flux (JSON stream).
@@ -100,7 +104,6 @@ public class ReactiveController {
         log.info("Starting infinite product stream with {}ms interval", intervalMs);
 
         return Flux.interval(Duration.ofMillis(intervalMs))
-                .map(i -> productDataService.createProduct(i + 1))
-                .doOnCancel(() -> log.info("Client disconnected from infinite stream"));
+                .map(i -> productDataService.createProduct(i.intValue() + 1));
     }
 }
